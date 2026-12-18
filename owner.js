@@ -1,11 +1,9 @@
 // 4.05 The Owner's Page
 // Dana signs in here, sees every review, and approves new ones.
 
-// Paste the same URL and key you used in script.js.
-const SUPABASE_URL = "PASTE-YOUR-PROJECT-URL-HERE";
-const SUPABASE_KEY = "PASTE-YOUR-PUBLISHABLE-KEY-HERE";
+const SUPABASE_URL = "https://gipfegdardufqpuabniv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LS89Q9UJxP_TTwo2UbkS1g_yz4Zxz-t";
 
-// Dana's sign-in pass from Supabase. Empty until she signs in.
 let token = "";
 
 const signInCard = document.getElementById("signin-card");
@@ -13,37 +11,79 @@ const signInForm = document.getElementById("signin-form");
 const signInMessage = document.getElementById("signin-message");
 const ownerArea = document.getElementById("owner-area");
 
-
 // ----- Sign in -----
 
 signInForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  // Step 2: send the email and password to Supabase. Save the token it sends back.
+  // Step 2
+  const response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      email: document.getElementById("signin-email").value,
+      password: document.getElementById("signin-password").value
+    })
+  });
 
+  const data = await response.json();
+  console.log("Sign in status: " + response.status);
 
+  if (response.ok) {
+    token = data.access_token;
+    signInCard.hidden = true;
+    ownerArea.hidden = false;
+    loadAllReviews();
+  } else {
+    signInMessage.textContent = "Sign in failed. Check the email and password.";
+  }
 });
 
-
+//79577e60-1bac-472f-9c9f-e1a6a1b5c4ed
 // ----- Get every review -----
 
 async function loadAllReviews() {
-  // Step 3: fetch every review, newest first. Send Dana's token with it.
+  // Step 3
+  const response = await fetch(SUPABASE_URL + "/rest/v1/reviews?select=*&order=created_at.desc", {
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + token
+    }
+  });
 
+  if (!response.ok) {
+    document.getElementById("owner-list").textContent = "Could not load reviews.";
+    console.log("Error " + response.status);
+    return;
+  }
 
+  const reviews = await response.json();
+  console.log(reviews);
+  showReviews(reviews);
 }
-
 
 // ----- Approve one review -----
 
 async function approveReview(id) {
-  // Step 4: change approved to true for the review with this id.
+  // Step 4
+  const response = await fetch(SUPABASE_URL + "/rest/v1/reviews?id=eq." + id, {
+    method: "PATCH",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ approved: true })
+  });
 
-
+  console.log("Status " + response.status);
+  loadAllReviews();
 }
 
-
-// ----- Build the review cards (done for you) -----
+// ----- Build the review cards -----
 
 function showReviews(reviews) {
   const list = document.getElementById("owner-list");

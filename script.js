@@ -2,8 +2,8 @@
 // Finished in 4.04. Today's work is in owner.js.
 
 // Step 1: paste your Project URL and publishable key (same as 4.04).
-const SUPABASE_URL = "PASTE-YOUR-PROJECT-URL-HERE";
-const SUPABASE_KEY = "PASTE-YOUR-PUBLISHABLE-KEY-HERE";
+const SUPABASE_URL = "https://gipfegdardufqpuabniv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LS89Q9UJxP_TTwo2UbkS1g_yz4Zxz-t";
 
 
 // ----- Show the reviews (finished in 4.03) -----
